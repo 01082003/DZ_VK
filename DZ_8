@@ -1,0 +1,114 @@
+#ЗАДАЧА 1
+def pref_sum(arr):
+    n = len(arr)
+    S = [0] * (n+1)
+    for i in range(n):
+        S[i+1] = S[i]+arr[i]
+    return S
+
+
+def max_sum(arr,k):
+    n = len(arr)
+    if k <= 0 or k > n:
+        raise ValueError("Некорректная длина k")
+
+    S = pref_sum(arr)
+
+    best = float('-inf')
+    for i in range(n-k+1):
+        current = S[i+k] - S[i]
+        if current >best:
+            best = current
+
+    return best
+
+#ЗАДАЧА 2
+def subarray_sum(nums, k):
+    n = len(nums)
+
+    S = [0]*(n+1)
+    for i in range(n):
+        S[i+1] = S[i] +nums[i]
+
+
+    count = 0
+
+    for j in range(n):
+        for i in range(j + 1):
+            if S[j + 1] - S[i] == k:  # формула из лекции
+                count += 1
+    return count
+
+# сложность O(n^2)
+
+
+#ЗАДАЧА 3
+def max_len(nums):
+    n = len(nums)
+
+    transformed = []
+    for i in range(n):
+        if nums[i] == 0:
+            transformed.append(-1)
+        else:
+            transformed.append(1)
+
+    S = [0] * (n + 1)
+    for i in range(n):
+        S[i + 1] = S[i] + transformed[i]
+
+
+    best = 0
+
+    for L in range(n):
+        for R in range(L, n):
+            current_sum = S[R + 1] - S[L]
+            if current_sum == 0:
+                length = R - L + 1
+                if length > best:
+                    best = length
+
+    return best
+
+#ЗАДАЧА 4
+def find_pivot(nums):
+    n = len(nums)
+    if n == 0:
+        return -1
+
+    low = 0
+    high = n - 1
+
+    while low < high:
+        mid = (low + high) // 2
+
+        if nums[mid] > nums[high]:
+            low = mid + 1
+        elif nums[mid] < nums[high]:
+            high = mid
+        else:
+            high -= 1
+
+    return low
+
+#ЗАДАЧА 5
+def is_valid_brackets(s):
+    n = len(s)
+
+    S = [0] * (n + 1)
+    for i in range(n):
+        if s[i] == '(':
+            S[i + 1] = S[i] + 1
+        elif s[i] == ')':
+            S[i + 1] = S[i] - 1
+        else:
+            return False
+
+    if S[n] != 0:
+        return False
+
+    for i in range(n + 1):
+        if S[i] < 0:
+            return False
+
+    return True
