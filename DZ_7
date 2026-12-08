@@ -1,0 +1,89 @@
+# ЗАДАЧА 1
+def has_cycle(graph):
+    visited = []
+    for vertex in graph:
+        if vertex not in visited:
+            if dfs(graph, vertex, None, visited):
+                return True
+    return False
+
+def dfs(graph, vertex, parent, visited):
+     visited.append(vertex)
+     for neighbour in graph[vertex]:
+         if neighbour != parent:
+             if neighbour not in visited or dfs(graph, neighbour, parent, visited):
+                 return True
+     return False
+
+
+
+# ЗАДАЧА 2
+def is_tree(graph, start):
+    visited = []
+    queue = [start]
+    parent = {start: None}
+
+    while queue:
+        vertex = queue.pop(0)
+        visited.append(vertex)
+        for neighbor in graph[vertex]:
+            if neighbor not in visited:
+                queue.append(neighbor)
+                parent[neighbor] = vertex
+            else:
+                if parent[vertex] != neighbor:
+                    return False
+    return len(visited) == len(graph)
+
+
+# ЗАДАЧА 3
+import heapq
+
+def dijkstra(graph, start):
+    distances = {vertex: float('inf') for vertex in graph}
+    distances[start] = 0
+    priority_queue = [(0, start)]
+
+    while priority_queue:
+        cur_distance, cur_vertex = heapq.heappop(priority_queue)
+        if cur_distance > distances[cur_vertex]:
+            continue
+        for neibour, wheight in graph[cur_vertex].items():
+            distance = cur_distance + wheight
+            if distance < distances[neibour]:
+                distances[neibour] = distance
+                heapq.heappush(priority_queue, (distance, neibour))
+    return distances
+
+
+# ЗАДАЧА 4
+from collections import deque
+
+def is_biparticle(graph):
+    n = len(graph)
+    colors = [0] * n
+
+    def bfs(start):
+        queue = deque([start])
+        colors[start] = 1
+        while queue:
+            node = queue.popleft()
+            for neighbour in graph[node]:
+                if colors[neighbour] == 0:
+                    colors[neighbour] = -colors[node]
+                    queue.append(neighbour)
+                elif colors[neighbour] == colors[node]:
+                    return False
+        return True
+
+
+
+    for i in range(n):
+        if colors[i] == 0:
+            if not bfs(i):
+                return False
+    return True
+
+
+
+
